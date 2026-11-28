@@ -1,0 +1,39 @@
+# Secrets
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated/runtime data
+chroma_db/
+uploads/
+rag_evaluation/eval_db/
+
+# Evaluation artifacts kept only locally by default
+rag_evaluation/results/*.csv
+
+# Python build
+build/
+dist/
+*.egg-info/
+
+# Evaluation databases and uploads stay local
+# Result CSVs and the chunk catalogue are retained for reproducibility.
+
+# Measured evaluation CSV reports are retained for reproducibility

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniRAG — Multimodal Knowledge Assistant</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">OmniRAG</span>
+                    <span class="brand-sub">Workspace</span>
+                </div>
+            </div>
+            <button class="icon-action-btn mobile-close-btn" id="closeSidebarBtn" title="Close Sidebar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <button class="new-chat-btn" id="newChatBtn">
+            <div class="btn-left">
+                <i class="fa-solid fa-plus"></i>
+                <span>New Chat</span>
+            </div>
+            <span class="kbd-shortcut">⌘K</span>
+        </button>
+
+        <div class="sidebar-section-title">
+            <span>Conversations</span>
+            <button class="clear-all-sessions-btn" id="clearAllSessionsBtn" title="Clear All Chats">
+                <i class="fa-regular fa-trash-can"></i>
+            </button>
+        </div>
+
+        <div class="sessions-container" id="chatSessionsList">
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-title">
+            <span>Current Chat Documents</span>
+            <span class="badge-count" id="filesCountBadge">0</span>
+        </div>
+
+        <div class="files-preview-list" id="sidebarFilesList">
+            <div class="empty-files-state">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>No files in this chat</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <span class="status-indicator"></span>
+                <span class="status-text">Isolated ChromaDB Collections</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-action-btn hamburger-btn" id="openSidebarBtn" title="Open Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="current-chat-meta">
+                    <h2 class="active-chat-title" id="activeChatTitle">New Chat</h2>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="active-files-badge" id="topbarFilesBadge" title="Files in this chat">
+                    <i class="fa-solid fa-paperclip"></i>
+                    <span id="activeFilesLabel">No files attached</span>
+                </div>
+
+                <button class="action-btn upload-trigger-btn" id="topbarUploadBtn">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>Attach Files</span>
+                </button>
+
+                <button class="icon-action-btn" id="clearChatBtn" title="Clear messages in this chat">
+                    <i class="fa-regular fa-trash-can"></i>
+                </button>
+            </div>
+        </header>
+
+        <section class="chat-viewport" id="chatContainer">
+            <div class="hero-welcome" id="heroWelcome">
+                <div class="hero-icon-badge">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <h1 class="hero-title">Multimodal Chat Workspace</h1>
+                <p class="hero-subtitle">
+                    Attach PDFs, CSVs, audio files, or video recordings to this chat. 
+                    Each chat session has its own independent documents and knowledge base.
+                </p>
+
+                <div class="modality-pills">
+                    <span class="mod-pill"><i class="fa-regular fa-file-pdf"></i> PDF Documents</span>
+                    <span class="mod-pill"><i class="fa-solid fa-table"></i> CSV Spreadsheets</span>
+                    <span class="mod-pill"><i class="fa-solid fa-microphone"></i> Audio Recordings</span>
+                    <span class="mod-pill"><i class="fa-solid fa-video"></i> Video Files</span>
+                    <span class="mod-pill"><i class="fa-regular fa-file-lines"></i> Plain Text & MD</span>
+                </div>
+
+                <div class="suggestions-grid">
+                    <div class="suggestion-card" data-prompt="Summarize the core takeaways and findings from the uploaded file(s).">
+                        <div class="card-icon"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="card-text">
+                            <h4>Summarize key points</h4>
+                            <p>Extract main takeaways from this chat's files</p>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card" data-prompt="Extract and analyze any numbers, data points, or tables from the file.">
+                        <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                        <div class="card-text">
+                            <h4>Analyze data & figures</h4>
+                            <p>Query statistics, CSV rows, and metrics</p>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card" data-prompt="What were the spoken discussions or topics in the audio/video file?">
+                        <div class="card-icon"><i class="fa-solid fa-headphones"></i></div>
+                        <div class="card-text">
+                            <h4>Spoken audio & video topics</h4>
+                            <p>Review topics transcribed using Whisper</p>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card" data-prompt="List any critical action items, conclusions, or next steps mentioned.">
+                        <div class="card-icon"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="card-text">
+                            <h4>Action items & conclusions</h4>
+                            <p>Surface decisions, deadlines, and next steps</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="typing-indicator-bar" id="typingIndicator" hidden>
+            <div class="ai-avatar-mini">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="typing-content">
+                <span class="typing-text">Searching session documents & generating response...</span>
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="composer-container">
+            <form id="uploadForm" enctype="multipart/form-data" hidden>
+                <input 
+                    type="file" 
+                    id="multimodalInput" 
+                    name="files" 
+                    multiple
+                    accept=".pdf,.csv,.txt,.md,.text,.mp3,.wav,.m4a,.ogg,.flac,.aac,.wma,.mp4,.mkv,.avi,.mov,.webm,.flv,.wmv" 
+                    hidden
+                >
+            </form>
+
+            <div class="composer-dock">
+                <button 
+                    class="composer-btn attach-btn" 
+                    id="attachBtn" 
+                    type="button" 
+                    title="Attach files to this chat (PDF, CSV, Audio, Video, Text)"
+                >
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
+
+                <textarea 
+                    id="queryInput" 
+                    rows="1" 
+                    placeholder="Ask a question about this chat's attached files... (Shift + Enter for new line)"
+                ></textarea>
+
+                <button 
+                    class="composer-btn send-btn" 
+                    id="sendBtn" 
+                    type="button" 
+                    title="Send query"
+                >
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
+            </div>
+
+            <div class="composer-footer-text">
+                <span>Each chat session searches only its own attached files using CrossEncoder reranking.</span>
+            </div>
+        </footer>
+    </main>
+
+</div>
+
+<div class="modal-backdrop" id="uploadModal" hidden>
+    <div class="upload-progress-card">
+        <div class="progress-card-header">
+            <div class="modal-header-icon">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div class="progress-header-text">
+                <h3 id="progressModalTitle">Indexing Chat Documents</h3>
+                <p id="progressModalSubtitle">Processing files for this specific chat</p>
+            </div>
+        </div>
+
+        <div class="stepper-stages">
+            <div class="stage-step" id="stage1">
+                <div class="stage-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="stage-label">
+                    <span class="stage-title">File Ingestion</span>
+                    <span class="stage-desc">Uploading and validating formats</span>
+                </div>
+            </div>
+            <div class="stage-step" id="stage2">
+                <div class="stage-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="stage-label">
+                    <span class="stage-title">Whisper Transcription</span>
+                    <span class="stage-desc">Transcribing audio and video content</span>
+                </div>
+            </div>
+            <div class="stage-step" id="stage3">
+                <div class="stage-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="stage-label">
+                    <span class="stage-title">Semantic Chunking</span>
+                    <span class="stage-desc">Splitting content into passages</span>
+                </div>
+            </div>
+            <div class="stage-step" id="stage4">
+                <div class="stage-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="stage-label">
+                    <span class="stage-title">ChromaDB Collection Update</span>
+                    <span class="stage-desc">Indexing vectors for this chat session</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="uploadProgressBar"></div>
+            </div>
+            <div class="progress-bar-info">
+                <span id="progressCurrentStatus">Preparing upload...</span>
+                <span id="progressPercentage">0%</span>
+            </div>
+        </div>
+
+        <div class="modal-files-list" id="modalFilesList">
+        </div>
+    </div>
+</div>
+
+<div class="drag-drop-overlay" id="dragDropOverlay" hidden>
+    <div class="drag-drop-card">
+        <i class="fa-solid fa-cloud-arrow-up drag-icon"></i>
+        <h2>Attach files to this chat</h2>
+        <p>Supports PDF, CSV, TXT, Audio (MP3/WAV), and Video (MP4/MKV)</p>
+    </div>
+</div>
+
+<div class="toast-notification" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="/static/script.js"></script>
+
+</body>
+</html>
